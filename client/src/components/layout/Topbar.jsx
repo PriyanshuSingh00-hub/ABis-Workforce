@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, ChevronRight, Menu, Search } from 'lucide-react';
+import { Bell, ChevronRight, LogOut, Menu, Search } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { leaveService } from '../../services/erpServices';
 import { formatDate, getInitials } from '../../utils/formatters';
 
@@ -22,6 +23,7 @@ const Topbar = ({ onOpenSidebar }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings } = useSettings();
+  const { user, logout } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [pendingLeaves, setPendingLeaves] = useState([]);
@@ -64,8 +66,13 @@ const Topbar = ({ onOpenSidebar }) => {
     navigate(trimmed ? `/employees?search=${encodeURIComponent(trimmed)}` : '/employees');
   };
 
-  const adminName = settings.adminName || 'Workspace Administrator';
-  const adminRole = settings.adminRole || 'People Operations Admin';
+  const adminName = user?.name || settings.adminName || 'Workspace Administrator';
+  const adminRole = user?.role || settings.adminRole || 'People Operations Admin';
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <header className="erp-topbar">
@@ -157,13 +164,28 @@ const Topbar = ({ onOpenSidebar }) => {
           )}
         </div>
 
-        <Link to="/settings" className="user-pill" title="Account & Organization Settings">
-          <div className="user-avatar">{getInitials(adminName)}</div>
-          <div className="user-meta">
-            <div className="user-name">{adminName}</div>
-            <div className="user-role">{adminRole}</div>
-          </div>
-        </Link>
+        <div className="user-actions">
+          {user?.role === 'Super Admin' ? (
+            <Link to="/settings" className="user-pill" title="Account & Organization Settings">
+              <div className="user-avatar">{getInitials(adminName)}</div>
+              <div className="user-meta">
+                <div className="user-name">{adminName}</div>
+                <div className="user-role">{adminRole}</div>
+              </div>
+            </Link>
+          ) : (
+            <div className="user-pill" title="Current account">
+              <div className="user-avatar">{getInitials(adminName)}</div>
+              <div className="user-meta">
+                <div className="user-name">{adminName}</div>
+                <div className="user-role">{adminRole}</div>
+              </div>
+            </div>
+          )}
+          <button type="button" className="icon-btn" onClick={handleLogout} title="Log out" aria-label="Log out">
+            <LogOut size={16} />
+          </button>
+        </div>
       </div>
     </header>
   );

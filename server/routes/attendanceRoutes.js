@@ -7,15 +7,16 @@ const {
   deleteAttendance,
 } = require('../controllers/attendanceController');
 const validateObjectId = require('../middleware/validateObjectId');
+const { authorize } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 router.get('/summary', getAttendanceSummary);
-router.route('/').post(recordAttendance).get(getAttendanceRecords);
+router.route('/').post(authorize('Super Admin', 'HR Manager', 'HR Staff'), recordAttendance).get(getAttendanceRecords);
 
 router
   .route('/:id')
-  .put(validateObjectId('id'), updateAttendance)
-  .delete(validateObjectId('id'), deleteAttendance);
+  .put(validateObjectId('id'), authorize('Super Admin', 'HR Manager', 'HR Staff'), updateAttendance)
+  .delete(validateObjectId('id'), authorize('Super Admin', 'HR Manager'), deleteAttendance);
 
 module.exports = router;

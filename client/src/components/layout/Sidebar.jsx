@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../context/AuthContext';
 import { getInitials } from '../../utils/formatters';
 
 const WORKSPACE_LINKS = [
@@ -25,6 +26,7 @@ const SYSTEM_LINKS = [{ to: '/settings', label: 'Settings', icon: Settings }];
 
 const Sidebar = ({ isOpen, onClose }) => {
   const { settings } = useSettings();
+  const { user } = useAuth();
   const brandName = settings.organizationName || 'ABIS Workforce';
   const subtitle = settings.organizationSubtitle || 'People Operations';
 
@@ -70,25 +72,27 @@ const Sidebar = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          <div>
-            <div className="nav-group-label">System</div>
-            <div className="nav-list">
-              {SYSTEM_LINKS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-                    onClick={onClose}
-                  >
-                    <Icon size={18} />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
+          {user?.role === 'Super Admin' && (
+            <div>
+              <div className="nav-group-label">System</div>
+              <div className="nav-list">
+                {SYSTEM_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                      onClick={onClose}
+                    >
+                      <Icon size={18} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </nav>
 
         <div className="erp-sidebar-footer">

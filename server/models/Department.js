@@ -16,6 +16,20 @@ const departmentSchema = new mongoose.Schema(
       default: '',
       maxlength: [500, 'Description cannot exceed 500 characters'],
     },
+    departmentHead: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [100, 'Department head name cannot exceed 100 characters'],
+    },
+    status: {
+      type: String,
+      enum: {
+        values: ['Active', 'Inactive'],
+        message: 'Status must be Active or Inactive',
+      },
+      default: 'Active',
+    },
     createdDate: {
       type: Date,
       default: Date.now,

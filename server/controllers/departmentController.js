@@ -47,7 +47,7 @@ const departmentCountStages = [
  * @route   POST /api/departments
  */
 const createDepartment = async (req, res) => {
-  const { name, description, createdDate } = req.body || {};
+  const { name, description, departmentHead, status, createdDate } = req.body || {};
 
   if (!name || typeof name !== 'string' || !name.trim()) {
     throw new AppError('Department name is required', 400);
@@ -66,7 +66,12 @@ const createDepartment = async (req, res) => {
   const departmentData = {
     name: trimmedName,
     description: typeof description === 'string' ? description.trim() : '',
+    departmentHead: typeof departmentHead === 'string' ? departmentHead.trim() : '',
   };
+
+  if (status !== undefined) {
+    departmentData.status = status;
+  }
 
   if (createdDate !== undefined) {
     departmentData.createdDate = createdDate;
@@ -129,7 +134,7 @@ const getDepartmentById = async (req, res) => {
  */
 const updateDepartment = async (req, res) => {
   const { id } = req.params;
-  const { name, description, createdDate } = req.body || {};
+  const { name, description, departmentHead, status, createdDate } = req.body || {};
 
   const updates = {};
 
@@ -153,6 +158,17 @@ const updateDepartment = async (req, res) => {
       throw new AppError('Description must be a string', 400);
     }
     updates.description = description.trim();
+  }
+
+  if (departmentHead !== undefined) {
+    if (typeof departmentHead !== 'string') {
+      throw new AppError('Department head must be a string', 400);
+    }
+    updates.departmentHead = departmentHead.trim();
+  }
+
+  if (status !== undefined) {
+    updates.status = status;
   }
 
   if (createdDate !== undefined) {

@@ -22,6 +22,8 @@ const ALLOWED_SORT_FIELDS = [
  */
 const registerEmployee = async (req, res) => {
   const {
+    firstName,
+    lastName,
     fullName,
     email,
     phone,
@@ -30,6 +32,10 @@ const registerEmployee = async (req, res) => {
     joiningDate,
     employmentType,
     status,
+    dateOfBirth,
+    gender,
+    address,
+    emergencyContact,
   } = req.body || {};
 
   if (phone !== undefined && typeof phone !== 'string') {
@@ -52,8 +58,18 @@ const registerEmployee = async (req, res) => {
     }
   }
 
+  const computedFullName =
+    typeof fullName === 'string' && fullName.trim()
+      ? fullName.trim()
+      : [firstName, lastName]
+          .filter((v) => typeof v === 'string' && v.trim())
+          .map((v) => v.trim())
+          .join(' ');
+
   const payload = {
-    fullName,
+    firstName,
+    lastName,
+    fullName: computedFullName,
     email,
     phone,
     department,
@@ -66,6 +82,18 @@ const registerEmployee = async (req, res) => {
   }
   if (status !== undefined) {
     payload.status = status;
+  }
+  if (dateOfBirth !== undefined && dateOfBirth !== '') {
+    payload.dateOfBirth = dateOfBirth;
+  }
+  if (gender !== undefined) {
+    payload.gender = gender;
+  }
+  if (address !== undefined) {
+    payload.address = address;
+  }
+  if (emergencyContact !== undefined) {
+    payload.emergencyContact = emergencyContact;
   }
 
   const employee = await Employee.create(payload);
@@ -235,6 +263,8 @@ const updateEmployee = async (req, res) => {
   }
 
   const allowedFields = [
+    'firstName',
+    'lastName',
     'fullName',
     'email',
     'phone',
@@ -243,6 +273,10 @@ const updateEmployee = async (req, res) => {
     'joiningDate',
     'employmentType',
     'status',
+    'dateOfBirth',
+    'gender',
+    'address',
+    'emergencyContact',
   ];
 
   const updates = {};
@@ -250,6 +284,26 @@ const updateEmployee = async (req, res) => {
     if (body[field] !== undefined) {
       updates[field] = body[field];
     }
+  }
+
+  if (updates.dateOfBirth === '') {
+    updates.dateOfBirth = null;
+  }
+
+  // Keep fullName synchronized when firstName/lastName are edited from the form
+  if (!updates.fullName && (updates.firstName !== undefined || updates.lastName !== undefined)) {
+    const nextFirst =
+      updates.firstName !== undefined ? String(updates.firstName).trim() : existingEmployee.firstName;
+    const nextLast =
+      updates.lastName !== undefined ? String(updates.lastName).trim() : existingEmployee.lastName;
+    const combined = [nextFirst, nextLast].filter(Boolean).join(' ').trim();
+    if (combined) {
+      updates.fullName = combined;
+    }
+  } else if (updates.fullName && updates.firstName === undefined && updates.lastName === undefined) {
+    const parts = String(updates.fullName).trim().split(/\s+/);
+    updates.firstName = parts[0] || '';
+    updates.lastName = parts.slice(1).join(' ');
   }
 
   if (Object.keys(updates).length === 0) {

@@ -3,6 +3,7 @@ const Counter = require('./Counter');
 
 const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Intern', 'Contract'];
 const EMPLOYEE_STATUSES = ['Active', 'Inactive'];
+const GENDER_OPTIONS = ['', 'Male', 'Female', 'Non-binary', 'Prefer not to say'];
 
 const employeeSchema = new mongoose.Schema(
   {
@@ -11,6 +12,18 @@ const employeeSchema = new mongoose.Schema(
       unique: true,
       immutable: true,
       trim: true,
+    },
+    firstName: {
+      type: String,
+      trim: true,
+      maxlength: [50, 'First name cannot exceed 50 characters'],
+      default: '',
+    },
+    lastName: {
+      type: String,
+      trim: true,
+      maxlength: [50, 'Last name cannot exceed 50 characters'],
+      default: '',
     },
     fullName: {
       type: String,
@@ -74,6 +87,44 @@ const employeeSchema = new mongoose.Schema(
       },
       default: 'Active',
     },
+    dateOfBirth: {
+      type: Date,
+      default: null,
+    },
+    gender: {
+      type: String,
+      enum: {
+        values: GENDER_OPTIONS,
+        message: `Gender must be one of: ${GENDER_OPTIONS.filter(Boolean).join(', ')}`,
+      },
+      default: '',
+    },
+    address: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Address cannot exceed 300 characters'],
+      default: '',
+    },
+    emergencyContact: {
+      name: {
+        type: String,
+        trim: true,
+        maxlength: [100, 'Emergency contact name cannot exceed 100 characters'],
+        default: '',
+      },
+      phone: {
+        type: String,
+        trim: true,
+        maxlength: [30, 'Emergency contact phone cannot exceed 30 characters'],
+        default: '',
+      },
+      relationship: {
+        type: String,
+        trim: true,
+        maxlength: [50, 'Relationship cannot exceed 50 characters'],
+        default: '',
+      },
+    },
     isDeleted: {
       type: Boolean,
       default: false,
@@ -93,6 +144,19 @@ employeeSchema.index({ isDeleted: 1, department: 1, status: 1 });
 employeeSchema.index({ isDeleted: 1, createdAt: -1 });
 
 /**
+ * Keep firstName, lastName, and fullName synchronized before validation.
+ */
+employeeSchema.pre('validate', function () {
+  if (!this.fullName && (this.firstName || this.lastName)) {
+    this.fullName = [this.firstName, this.lastName].filter(Boolean).join(' ').trim();
+  } else if (this.fullName && !this.firstName && !this.lastName) {
+    const parts = this.fullName.trim().split(/\s+/);
+    this.firstName = parts[0] || '';
+    this.lastName = parts.slice(1).join(' ');
+  }
+});
+
+/**
  * Automatically assigns an atomic sequential ID (ABIS-0001, ABIS-0002, ...)
  * when creating a new employee.
  */
@@ -110,3 +174,4 @@ employeeSchema.pre('save', async function () {
 module.exports = mongoose.model('Employee', employeeSchema);
 module.exports.EMPLOYMENT_TYPES = EMPLOYMENT_TYPES;
 module.exports.EMPLOYEE_STATUSES = EMPLOYEE_STATUSES;
+module.exports.GENDER_OPTIONS = GENDER_OPTIONS;

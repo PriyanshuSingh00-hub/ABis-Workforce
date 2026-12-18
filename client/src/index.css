@@ -453,6 +453,44 @@ textarea {
   padding-left: 38px;
 }
 
+.login-input-wrap .login-password-input {
+  padding-right: 42px;
+}
+
+.login-input-wrap .login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  z-index: 1;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.login-input-wrap .login-password-toggle:hover {
+  color: var(--text-secondary);
+}
+
+.login-input-wrap .login-password-toggle:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.login-input-wrap .login-password-toggle svg {
+  position: static;
+  transform: none;
+  color: inherit;
+}
+
 .login-submit {
   width: 100%;
   height: 42px;

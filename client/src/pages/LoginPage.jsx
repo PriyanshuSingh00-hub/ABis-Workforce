@@ -80,7 +80,7 @@ const LoginPage = () => {
 
         {error && <div className="login-error" role="alert">{error}</div>}
 
-        {import.meta.env.DEV && (
+        
           <div className="form-group" style={{ marginBottom: 16 }}>
             <span className="form-label">Demo roles</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -102,7 +102,7 @@ const LoginPage = () => {
               ))}
             </div>
           </div>
-        )}
+        
 
         <form onSubmit={handleLogin} className="login-form">
           <div className="form-group">

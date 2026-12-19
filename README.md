@@ -2,7 +2,7 @@
 
 **A modern people-operations workspace for managing your workforce.**
 
-ABIS Workforce brings employee records, departments, attendance, leave requests, and workforce reporting together in one web application. It pairs a responsive React dashboard with a REST API and MongoDB-backed data.
+ABIS Workforce brings employee records, departments, attendance, leave requests, and workforce reporting together in one web application. It pairs a responsive React dashboard with a REST API and MongoDB-backed data
 
 ## What’s inside
 
